@@ -1,22 +1,25 @@
 #!/usr/bin/env bash
-# Installs or updates name-bot with systemd; run as root from a checkout of the repo:
-#   sudo bash deploy/install.sh [the app's name in banshee-v, if it is not "name-bot"]
+# Installs or updates MeshNameBot with systemd; run as root from a checkout of the repo:
+#   sudo bash deploy/install.sh [the app's name in banshee-v, if it has more than one app]
 set -euo pipefail
 repo="$(cd "$(dirname "$0")/.." && pwd)"
-app="${1:-name-bot}"
 settings=/etc/banshee-v/banshee-v.toml
 [ -f "$settings" ] || { echo "banshee-v is not installed here ($settings is missing)" >&2; exit 1; }
-# The port and the token's file, from banshee-v's own settings.
-found=$(python3 - "$settings" "$app" <<'PY'
+# The app's name, port and token file, from banshee-v's own settings.
+found=$(python3 - "$settings" "${1:-}" <<'PY'
 import pathlib, sys, tomllib
-settings, app = pathlib.Path(sys.argv[1]), sys.argv[2]
-for role in tomllib.loads(settings.read_text("utf-8"))["roles"]:
-    if role["name"] == app and role["kind"] == "app":
-        print(role["port"], settings.parent / role["token_file"])
+settings, wanted = pathlib.Path(sys.argv[1]), sys.argv[2]
+roles = tomllib.loads(settings.read_text("utf-8"))["roles"]
+apps = {role["name"]: role for role in roles if role["kind"] == "app"}
+if not apps:
+    sys.exit("banshee-v has no app: add one on its admin screen first (Add role, kind App)")
+if wanted not in apps and (wanted or len(apps) > 1):
+    sys.exit(f"which app? Add its name to the command, one of: {', '.join(apps)}")
+app = apps[wanted or next(iter(apps))]
+print(app["name"], app["port"], settings.parent / app["token_file"])
 PY
 )
-[ -n "$found" ] || { echo "banshee-v has no app called $app: add one on its admin screen first (Add role, kind App)" >&2; exit 1; }
-port="${found%% *}"; token="${found#* }"
+read -r app port token <<<"$found"
 id name-bot >/dev/null 2>&1 || useradd --system --user-group --no-create-home --home /var/lib/name-bot --shell /usr/sbin/nologin name-bot
 install -d -m 0755 /opt/name-bot
 python3 -m venv /opt/name-bot/venv
@@ -34,4 +37,4 @@ CONF
 systemctl daemon-reload
 systemctl enable --quiet name-bot
 systemctl restart name-bot
-echo "name-bot is running as the app $app on port $port"
+echo "MeshNameBot is running as the app $app on port $port"
