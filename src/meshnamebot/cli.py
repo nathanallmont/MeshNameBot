@@ -1,4 +1,4 @@
-"""name-bot run (the service), name-bot list and name-bot remove KEY (for the owner, on the Pi)."""
+"""meshnamebot run (the service); meshnamebot list and meshnamebot remove KEY, for the owner."""
 
 from __future__ import annotations
 
@@ -9,27 +9,27 @@ import os
 import sys
 from pathlib import Path
 
-from name_bot.bot import Bot, TurnedAwayError
-from name_bot.names import Names, Replies
+from meshnamebot.bot import Bot, TurnedAwayError
+from meshnamebot.names import Names, Replies
 
-DATA = "/var/lib/name-bot"
-RUN = "/run/name-bot"
+DATA = "/var/lib/meshnamebot"
+RUN = "/run/meshnamebot"
 URL = "http://127.0.0.1:5010"
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(prog="name-bot")
+    parser = argparse.ArgumentParser(prog="meshnamebot")
     does = parser.add_subparsers(dest="does", required=True)
     does.add_parser("run", help="run the bot (the service does this)")
     does.add_parser("list", help="the names held, and the replies sent in the last hour")
     removing = does.add_parser("remove", help="remove one name")
     removing.add_argument("key", help="the node's key, or as much of its start as list shows")
     args = parser.parse_args()
-    data = Path(os.environ.get("NAME_BOT_DATA", DATA))
+    data = Path(os.environ.get("MESHNAMEBOT_DATA", DATA))
     try:
         _be_owner_of(data)
         names = Names(data)
-        replies = Replies(Path(os.environ.get("NAME_BOT_RUN", RUN)))
+        replies = Replies(Path(os.environ.get("MESHNAMEBOT_RUN", RUN)))
         if args.does == "run":
             return _run(names, replies)
         if args.does == "list":
@@ -38,7 +38,7 @@ def main() -> int:
     except OSError as err:
         hint = " (use sudo)" if isinstance(err, PermissionError) else ""
         what = f"{err.strerror}: {err.filename}" if err.filename else str(err)
-        print(f"name-bot: {what}{hint}", file=sys.stderr)
+        print(f"meshnamebot: {what}{hint}", file=sys.stderr)
         return 1
 
 
@@ -53,9 +53,9 @@ def _be_owner_of(folder: Path) -> None:
 
 def _token() -> str:
     given = os.environ.get("CREDENTIALS_DIRECTORY")  # From systemd's LoadCredential.
-    file = Path(given) / "token" if given else os.environ.get("NAME_BOT_TOKEN_FILE")
+    file = Path(given) / "token" if given else os.environ.get("MESHNAMEBOT_TOKEN_FILE")
     if not file:
-        raise FileNotFoundError("no token: set NAME_BOT_TOKEN_FILE to the file that holds it")
+        raise FileNotFoundError("no token: set MESHNAMEBOT_TOKEN_FILE to the file that holds it")
     return Path(file).read_text("utf-8").strip()
 
 
@@ -63,11 +63,11 @@ def _run(names: Names, replies: Replies) -> int:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     token = _token()
     replies.start()
-    bot = Bot(os.environ.get("NAME_BOT_URL", URL), token, names, replies)
+    bot = Bot(os.environ.get("MESHNAMEBOT_URL", URL), token, names, replies)
     try:
         asyncio.run(bot.run())
     except TurnedAwayError as err:
-        print(f"name-bot: {err}", file=sys.stderr)
+        print(f"meshnamebot: {err}", file=sys.stderr)
     except KeyboardInterrupt:
         return 0
     return 1
@@ -91,7 +91,7 @@ def _remove(names: Names, start: str) -> int:
     found = [key for key in names.all() if start and key.startswith(start)]
     if len(found) != 1:
         why = "more than one key starts with that" if found else "no such key"
-        print(f"name-bot: {why}; nothing was removed", file=sys.stderr)
+        print(f"meshnamebot: {why}; nothing was removed", file=sys.stderr)
         return 1
     names.remove(found[0])
     print("removed")

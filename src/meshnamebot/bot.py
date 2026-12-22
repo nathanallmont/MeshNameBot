@@ -12,9 +12,9 @@ from typing import Any
 
 import aiohttp
 
-from name_bot import commands
-from name_bot.commands import Forget, Name, Unknown, Who
-from name_bot.names import Names, Replies
+from meshnamebot import commands
+from meshnamebot.commands import Forget, Name, Unknown, Who
+from meshnamebot.names import Names, Replies
 
 log = logging.getLogger(__name__)
 

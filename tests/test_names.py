@@ -1,4 +1,4 @@
-"""The names file, the count of replies and the command on the Pi (AC5, AC7, AC10)."""
+"""The names file, the count of replies and the command on the system (AC5, AC7, AC10)."""
 
 from __future__ import annotations
 
@@ -10,8 +10,8 @@ from pathlib import Path
 
 import pytest
 
-from name_bot import cli
-from name_bot.names import Names, Replies
+from meshnamebot import cli
+from meshnamebot.names import Names, Replies
 
 A, B = "a1b2" + "0" * 60, "a1c3" + "0" * 60
 
@@ -89,9 +89,9 @@ def test_replies_are_counted_for_an_hour(tmp_path: Path) -> None:
 
 
 def command(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, *words: str) -> int:
-    monkeypatch.setenv("NAME_BOT_DATA", str(tmp_path / "data"))
-    monkeypatch.setenv("NAME_BOT_RUN", str(tmp_path / "run"))
-    monkeypatch.setattr(sys, "argv", ["name-bot", *words])
+    monkeypatch.setenv("MESHNAMEBOT_DATA", str(tmp_path / "data"))
+    monkeypatch.setenv("MESHNAMEBOT_RUN", str(tmp_path / "run"))
+    monkeypatch.setattr(sys, "argv", ["meshnamebot", *words])
     return cli.main()
 
 
@@ -123,7 +123,7 @@ def test_the_command_says_what_is_wrong(
     assert command(monkeypatch, tmp_path, "list") == 1
     assert str(tmp_path / "data") in capsys.readouterr().err
     monkeypatch.delenv("CREDENTIALS_DIRECTORY", raising=False)
-    monkeypatch.delenv("NAME_BOT_TOKEN_FILE", raising=False)
+    monkeypatch.delenv("MESHNAMEBOT_TOKEN_FILE", raising=False)
     (tmp_path / "data").mkdir()
     (tmp_path / "run").mkdir()
     assert command(monkeypatch, tmp_path, "run") == 1

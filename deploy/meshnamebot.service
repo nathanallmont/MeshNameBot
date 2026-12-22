@@ -1,5 +1,5 @@
 # MeshNameBot: an app on banshee-v (https://github.com/nathanallmont/banshee-v).
-# install.sh adds the address and the token's file in name-bot.service.d/banshee-v.conf.
+# install.sh adds the address and the token's file in meshnamebot.service.d/banshee-v.conf.
 [Unit]
 Description=MeshNameBot, a MeshCore name bot
 After=banshee-v.service
@@ -7,15 +7,15 @@ Wants=banshee-v.service
 StartLimitIntervalSec=0
 
 [Service]
-ExecStart=/opt/name-bot/venv/bin/name-bot run
+ExecStart=/opt/meshnamebot/venv/bin/meshnamebot run
 # It stops when banshee-v refuses its token: starting again reads the new one.
 Restart=always
 RestartSec=30
-User=name-bot
-Group=name-bot
-StateDirectory=name-bot
+User=meshnamebot
+Group=meshnamebot
+StateDirectory=meshnamebot
 StateDirectoryMode=0700
-RuntimeDirectory=name-bot
+RuntimeDirectory=meshnamebot
 RuntimeDirectoryMode=0700
 UMask=0077
 # It talks to banshee-v on this computer and to nothing else.

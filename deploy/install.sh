@@ -20,21 +20,21 @@ print(app["name"], app["port"], settings.parent / app["token_file"])
 PY
 )
 read -r app port token <<<"$found"
-id name-bot >/dev/null 2>&1 || useradd --system --user-group --no-create-home --home /var/lib/name-bot --shell /usr/sbin/nologin name-bot
-install -d -m 0755 /opt/name-bot
-python3 -m venv /opt/name-bot/venv
-/opt/name-bot/venv/bin/pip install --quiet --require-hashes --no-deps -r "$repo/requirements.lock"
-/opt/name-bot/venv/bin/pip install --quiet --no-deps --force-reinstall "$repo"
-ln -sf /opt/name-bot/venv/bin/name-bot /usr/local/bin/name-bot
-install -m 0644 "$repo/deploy/name-bot.service" /etc/systemd/system/name-bot.service
-install -d -m 0755 /etc/systemd/system/name-bot.service.d
-cat > /etc/systemd/system/name-bot.service.d/banshee-v.conf <<CONF
-# Written by name-bot's deploy/install.sh from banshee-v's settings.
+id meshnamebot >/dev/null 2>&1 || useradd --system --user-group --no-create-home --home /var/lib/meshnamebot --shell /usr/sbin/nologin meshnamebot
+install -d -m 0755 /opt/meshnamebot
+python3 -m venv /opt/meshnamebot/venv
+/opt/meshnamebot/venv/bin/pip install --quiet --require-hashes --no-deps -r "$repo/requirements.lock"
+/opt/meshnamebot/venv/bin/pip install --quiet --no-deps --force-reinstall "$repo"
+ln -sf /opt/meshnamebot/venv/bin/meshnamebot /usr/local/bin/meshnamebot
+install -m 0644 "$repo/deploy/meshnamebot.service" /etc/systemd/system/meshnamebot.service
+install -d -m 0755 /etc/systemd/system/meshnamebot.service.d
+cat > /etc/systemd/system/meshnamebot.service.d/banshee-v.conf <<CONF
+# Written by meshnamebot's deploy/install.sh from banshee-v's settings.
 [Service]
-Environment=NAME_BOT_URL=http://127.0.0.1:$port
+Environment=MESHNAMEBOT_URL=http://127.0.0.1:$port
 LoadCredential=token:$token
 CONF
 systemctl daemon-reload
-systemctl enable --quiet name-bot
-systemctl restart name-bot
+systemctl enable --quiet meshnamebot
+systemctl restart meshnamebot
 echo "MeshNameBot is running as the app $app on port $port"

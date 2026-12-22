@@ -25,7 +25,7 @@ jobs:
   check-3-13:
     name: check (3.13)
     if: *big
-    runs-on: ubuntu-24.04-arm # the Pi's Python, on ARM like the Pi
+    runs-on: ubuntu-24.04-arm # the newest Python, on ARM
     env:
       PYTHON_VERSION: "3.13"
     steps: *check
@@ -53,13 +53,13 @@ jobs:
           if sudo bash deploy/install.sh; then exit 1; fi  # Two apps: it must ask which.
           sudo bash deploy/install.sh meshnamebot
           python tests/fake_banshee.py 5010 "$RUNNER_TEMP/names.token"
-          sudo name-bot list | tee list.txt
+          sudo meshnamebot list | tee list.txt
           grep -q "abababababab  Nathan" list.txt && grep -q "1 reply sent" list.txt
-          test "$(sudo stat -c '%U %a' /var/lib/name-bot/names.json)" = "name-bot 600"
-          sudo name-bot remove abab
-          sudo name-bot list | grep -q "0 names held"
-          test "$(sudo stat -c '%U %a' /var/lib/name-bot/names.json)" = "name-bot 600"
-          if name-bot list; then exit 1; fi  # Not without sudo.
-          systemctl is-active name-bot
+          test "$(sudo stat -c '%U %a' /var/lib/meshnamebot/names.json)" = "meshnamebot 600"
+          sudo meshnamebot remove abab
+          sudo meshnamebot list | grep -q "0 names held"
+          test "$(sudo stat -c '%U %a' /var/lib/meshnamebot/names.json)" = "meshnamebot 600"
+          if meshnamebot list; then exit 1; fi  # Not without sudo.
+          systemctl is-active meshnamebot
       - if: failure()
-        run: journalctl -u name-bot --no-pager | tail -40
+        run: journalctl -u meshnamebot --no-pager | tail -40

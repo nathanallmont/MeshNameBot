@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from name_bot.commands import (
+from meshnamebot.commands import (
     HELP,
     MAX_TEXT_BYTES,
     RULE,

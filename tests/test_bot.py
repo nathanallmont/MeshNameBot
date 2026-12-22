@@ -11,10 +11,10 @@ from typing import Any
 import pytest
 
 from fake_banshee import TOKEN, FakeBanshee
-from name_bot import bot as bot_module
-from name_bot.bot import Bot, TurnedAwayError
-from name_bot.commands import HELP, RULE, saved
-from name_bot.names import Names, Replies
+from meshnamebot import bot as bot_module
+from meshnamebot.bot import Bot, TurnedAwayError
+from meshnamebot.commands import HELP, RULE, saved
+from meshnamebot.names import Names, Replies
 
 A, B, C = "a1" * 32, "b2" * 32, "c3" * 32
 
@@ -285,7 +285,7 @@ def test_no_name_key_or_message_reaches_the_log(
         await w.banshee.hear(C, "secret")
         await w.quiet()
 
-    with caplog.at_level(logging.DEBUG, logger="name_bot"):
+    with caplog.at_level(logging.DEBUG, logger="meshnamebot"):
         run(tmp_path, body)
     assert "connected" in caplog.text
     for private in ("Nathan", "elican", "secret", A[:8], B[:8], C[:8], TOKEN):

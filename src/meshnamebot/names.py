@@ -29,7 +29,7 @@ def _write(file: Path, content: Any) -> None:
 
 @contextlib.contextmanager
 def _locked(folder: Path) -> Iterator[None]:
-    """One change at a time: the bot and the command on the Pi share the file."""
+    """One change at a time: the bot and the command on the system share the file."""
     with open(os.open(folder / "lock", os.O_RDWR | os.O_CREAT, 0o600), "r+b") as lock:
         if sys.platform == "win32":
             import msvcrt
@@ -92,7 +92,7 @@ class Names:
 
 
 class Replies:
-    """When replies went out, not to whom. Kept where a restart of the Pi clears it."""
+    """When replies went out, not to whom. Kept where a restart of the system clears it."""
 
     def __init__(self, folder: Path, wall: Callable[[], float] = time.time) -> None:
         self._file = folder / "replies.json"

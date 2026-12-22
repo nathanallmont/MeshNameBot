@@ -42,7 +42,7 @@ Talking to a bot takes nothing special. Running your own does: you'll need **ban
 
 ### 🎩 What's banshee-v?
 
-One LoRa radio normally means one MeshCore node. [banshee-v](https://github.com/nathanallmont/banshee-v) makes one radio act as several at once: your companion, a room server, a repeater and bots like this one, all sharing it politely so nobody hogs the airwaves. It runs on a Raspberry Pi with a LoRa board plugged in, and you manage it from a web page. It's free, open source, and also by Nathan.
+One LoRa radio normally means one MeshCore node. [banshee-v](https://github.com/nathanallmont/banshee-v) makes one radio act as several at once: your companion, a room server, a repeater and bots like this one, all sharing it politely so nobody hogs the airwaves. It runs on a small Linux system with a LoRa board plugged in, and you manage it from a web page. It's free, open source, and also by Nathan.
 
 👉 **[Get banshee-v](https://github.com/nathanallmont/banshee-v#install-and-update)** · [How apps like this one plug in](https://github.com/nathanallmont/banshee-v/blob/main/APP-INTERFACE.md)
 
@@ -50,7 +50,7 @@ Use its latest code from the main branch: apps are newer than its last numbered 
 
 ### 🤖 Then add the bot
 
-On the same computer, with Python 3.11 or newer:
+On the same system, with Python 3.11 or newer:
 
 1. On banshee-v's admin screen choose **Add role**, kind **App**, and give it a node name.
 2. Then:
@@ -69,17 +69,17 @@ To update, or after changing the app's port, run `git pull` and the install comm
 
 | Command | What it does |
 | --- | --- |
-| `sudo name-bot list` | The names held, and the replies sent in the last hour |
-| `sudo name-bot remove <key>` | Removes one name, by the start of its key as `list` shows it |
-| `journalctl -u name-bot` | The log. It never holds names, keys or messages |
+| `sudo meshnamebot list` | The names held, and the replies sent in the last hour |
+| `sudo meshnamebot remove <key>` | Removes one name, by the start of its key as `list` shows it |
+| `journalctl -u meshnamebot` | The log. It never holds names, keys or messages |
 
 To remove the bot, remove the app on the admin screen, then:
 
 ```sh
-sudo systemctl disable --now name-bot
-sudo rm -r /opt/name-bot /var/lib/name-bot /usr/local/bin/name-bot /etc/systemd/system/name-bot.service /etc/systemd/system/name-bot.service.d
+sudo systemctl disable --now meshnamebot
+sudo rm -r /opt/meshnamebot /var/lib/meshnamebot /usr/local/bin/meshnamebot /etc/systemd/system/meshnamebot.service /etc/systemd/system/meshnamebot.service.d
 sudo systemctl daemon-reload
-sudo userdel name-bot
+sudo userdel meshnamebot
 ```
 
 ## 🛠️ Hacking on it
