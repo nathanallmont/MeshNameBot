@@ -44,7 +44,7 @@ jobs:
       - name: Install twice (the second is an update), save a name, list it and remove it
         run: |
           sudo install -d -m 0700 /etc/banshee-v /etc/banshee-v/keys
-          printf '[[roles]]\nname = "names"\nkind = "app"\nport = 5010\ntoken_file = "keys/names.token"\n' | sudo tee /etc/banshee-v/banshee-v.toml >/dev/null
+          printf '[[roles]]\nname = "name-bot"\nkind = "app"\nport = 5010\ntoken_file = "keys/names.token"\n' | sudo tee /etc/banshee-v/banshee-v.toml >/dev/null
           python -c 'import secrets; print(secrets.token_urlsafe(32))' > "$RUNNER_TEMP/names.token"
           sudo install -m 0600 "$RUNNER_TEMP/names.token" /etc/banshee-v/keys/names.token
           sudo bash deploy/install.sh

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Installs or updates name-bot with systemd; run as root from a checkout of the repo:
-#   sudo bash deploy/install.sh [the app's name in banshee-v, if it is not "names"]
+#   sudo bash deploy/install.sh [the app's name in banshee-v, if it is not "name-bot"]
 set -euo pipefail
 repo="$(cd "$(dirname "$0")/.." && pwd)"
-app="${1:-names}"
+app="${1:-name-bot}"
 settings=/etc/banshee-v/banshee-v.toml
 [ -f "$settings" ] || { echo "banshee-v is not installed here ($settings is missing)" >&2; exit 1; }
 # The port and the token's file, from banshee-v's own settings.
