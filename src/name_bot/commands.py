@@ -11,11 +11,11 @@ MAX_TEXT_BYTES = 160  # MeshCore's limit on a message.
 MAX_LETTERS = 20
 
 HELP = (
-    "I match nodes to first names. Send me:\n"
-    "name <first name> - add yourself\n"
-    "who is <node name> - look someone up\n"
-    "forget me - remove yourself\n"
-    "Names are not checked."
+    "👋 I match nodes to names. Send:\n"
+    "📝 name <first name>\n"
+    "🔍 who is <node name>\n"
+    "❌ forget me - remove yours\n"
+    "🤷 Names are not checked"
 )
 RULE = (
     f"Not saved. A first name is 1 to {MAX_LETTERS} letters, "

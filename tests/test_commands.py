@@ -130,4 +130,4 @@ def test_every_fixed_answer_fits_one_message() -> None:
         "Saved: Nathan. Anyone on the mesh can now look you up. Send 'forget me' to remove it."
     )
     for command in ("name <first name>", "who is <node name>", "forget me"):
-        assert any(line.startswith(f"{command} - ") for line in HELP.split("\n"))
+        assert any(line[2:].startswith(command) for line in HELP.split("\n"))
