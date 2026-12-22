@@ -1,0 +1,62 @@
+# Runs on big changes only: a pull request labelled "big", or by hand.
+name: ci
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check-3-11:
+    name: check (3.11)
+    if: &big github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'big')
+    runs-on: ubuntu-latest
+    env:
+      PYTHON_VERSION: "3.11"
+    steps: &check
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: python -m pip install --require-hashes --no-deps -r requirements-dev.lock
+      - run: bash scripts/check.sh
+  check-3-13:
+    name: check (3.13)
+    if: *big
+    runs-on: ubuntu-24.04-arm # the Pi's Python, on ARM like the Pi
+    env:
+      PYTHON_VERSION: "3.13"
+    steps: *check
+  install:
+    # The real installer and service, against a stand-in for banshee-v.
+    if: *big
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.13"
+      - run: python -m pip install --require-hashes --no-deps -r requirements-dev.lock
+      - name: Install twice (the second is an update), save a name, list it and remove it
+        run: |
+          sudo install -d -m 0700 /etc/banshee-v /etc/banshee-v/keys
+          printf '[[roles]]\nname = "names"\nkind = "app"\nport = 5010\ntoken_file = "keys/names.token"\n' | sudo tee /etc/banshee-v/banshee-v.toml >/dev/null
+          python -c 'import secrets; print(secrets.token_urlsafe(32))' > "$RUNNER_TEMP/names.token"
+          sudo install -m 0600 "$RUNNER_TEMP/names.token" /etc/banshee-v/keys/names.token
+          sudo bash deploy/install.sh
+          sudo bash deploy/install.sh
+          python tests/fake_banshee.py 5010 "$RUNNER_TEMP/names.token"
+          sudo name-bot list | tee list.txt
+          grep -q "abababababab  Nathan" list.txt && grep -q "1 reply sent" list.txt
+          test "$(sudo stat -c '%U %a' /var/lib/name-bot/names.json)" = "name-bot 600"
+          sudo name-bot remove abab
+          sudo name-bot list | grep -q "0 names held"
+          test "$(sudo stat -c '%U %a' /var/lib/name-bot/names.json)" = "name-bot 600"
+          if name-bot list; then exit 1; fi  # Not without sudo.
+          systemctl is-active name-bot
+      - if: failure()
+        run: journalctl -u name-bot --no-pager | tail -40

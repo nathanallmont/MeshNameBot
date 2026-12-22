@@ -1,0 +1,102 @@
+"""name-bot run (the service), name-bot list and name-bot remove KEY (for the owner, on the Pi)."""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import logging
+import os
+import sys
+from pathlib import Path
+
+from name_bot.bot import Bot, TurnedAwayError
+from name_bot.names import Names, Replies
+
+DATA = "/var/lib/name-bot"
+RUN = "/run/name-bot"
+URL = "http://127.0.0.1:5010"
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(prog="name-bot")
+    does = parser.add_subparsers(dest="does", required=True)
+    does.add_parser("run", help="run the bot (the service does this)")
+    does.add_parser("list", help="the names held, and the replies sent in the last hour")
+    removing = does.add_parser("remove", help="remove one name")
+    removing.add_argument("key", help="the node's key, or as much of its start as list shows")
+    args = parser.parse_args()
+    data = Path(os.environ.get("NAME_BOT_DATA", DATA))
+    try:
+        _be_owner_of(data)
+        names = Names(data)
+        replies = Replies(Path(os.environ.get("NAME_BOT_RUN", RUN)))
+        if args.does == "run":
+            return _run(names, replies)
+        if args.does == "list":
+            return _list(names, replies)
+        return _remove(names, args.key.lower())
+    except OSError as err:
+        hint = " (use sudo)" if isinstance(err, PermissionError) else ""
+        what = f"{err.strerror}: {err.filename}" if err.filename else str(err)
+        print(f"name-bot: {what}{hint}", file=sys.stderr)
+        return 1
+
+
+def _be_owner_of(folder: Path) -> None:
+    """Under sudo, act as the bot's own user, so the files stay its own."""
+    owner = folder.stat()
+    if sys.platform != "win32" and os.geteuid() == 0 and owner.st_uid != 0:
+        os.setgroups([])
+        os.setgid(owner.st_gid)
+        os.setuid(owner.st_uid)
+
+
+def _token() -> str:
+    given = os.environ.get("CREDENTIALS_DIRECTORY")  # From systemd's LoadCredential.
+    file = Path(given) / "token" if given else os.environ.get("NAME_BOT_TOKEN_FILE")
+    if not file:
+        raise FileNotFoundError("no token: set NAME_BOT_TOKEN_FILE to the file that holds it")
+    return Path(file).read_text("utf-8").strip()
+
+
+def _run(names: Names, replies: Replies) -> int:
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    token = _token()
+    replies.start()
+    bot = Bot(os.environ.get("NAME_BOT_URL", URL), token, names, replies)
+    try:
+        asyncio.run(bot.run())
+    except TurnedAwayError as err:
+        print(f"name-bot: {err}", file=sys.stderr)
+    except KeyboardInterrupt:
+        return 0
+    return 1
+
+
+def _list(names: Names, replies: Replies) -> int:
+    held = names.all()
+    for key, name in sorted(held.items(), key=lambda entry: entry[1].casefold()):
+        print(f"{key[:12]}  {name}")
+    sent = replies.last_hour()
+    print(f"{_many(len(held), 'name')} held")
+    print(
+        "the bot is not running"
+        if sent is None
+        else f"{_many(sent, 'reply', 'replies')} sent in the last hour"
+    )
+    return 0
+
+
+def _remove(names: Names, start: str) -> int:
+    found = [key for key in names.all() if start and key.startswith(start)]
+    if len(found) != 1:
+        why = "more than one key starts with that" if found else "no such key"
+        print(f"name-bot: {why}; nothing was removed", file=sys.stderr)
+        return 1
+    names.remove(found[0])
+    print("removed")
+    return 0
+
+
+def _many(count: int, one: str, many: str | None = None) -> str:
+    return f"{count} {one if count == 1 else many or one + 's'}"
