@@ -1,33 +1,47 @@
-# MeshNameBot
+# 👋 MeshNameBot
 
-People on a [MeshCore](https://meshcore.co.uk) mesh know each other by node names such as "Banshee⚡". This bot lets anyone who wants to put their first name to their node, and lets others look it up. It is an app for [banshee-v](https://github.com/nathanallmont/banshee-v), which gives it its own node and airtime share on the radio.
+**You've been chatting to "👻 Ghost" for three weeks. Who on earth is Ghost?**
 
-Made by [Nathan](https://github.com/nathanallmont).
+Ask the bot:
 
-## Using it
+> 🧑 `who is ghost`
+>
+> 🤖 Ghost 👻 is Nathan
 
-Send the bot's node a direct message:
+Mystery solved. No internet, no accounts, no app. Just a tiny robot on your [MeshCore](https://meshcore.co.uk) mesh that's good with names. 📡
 
-| Message | Answer |
+Made by [Nathan](https://github.com/nathanallmont). Yes, that one.
+
+## 💬 Say hello
+
+Got a MeshCore node? Any MeshCore node? You're in. Send the bot a direct message:
+
+| Send | And it will |
 | --- | --- |
-| `name Nathan` | Saves the name for your node; anyone can then look it up |
-| `who is Banshee` | "Banshee⚡ is Nathan", or "Not listed". Letter case, emoji, symbols and spaces in the node name do not matter |
-| `forget me` | Removes your name at once |
-| `help`, or anything else | How to use it: the three commands, one to a line |
+| 📝 `name Sam` | Remember you as Sam |
+| 🔍 `who is ghost` | Unmask Ghost. Don't worry about capitals, spaces or emoji |
+| ❌ `forget me` | Forget you ever met |
+| 🤷 literally anything else | Remind you how this works |
 
-- A first name is 1 to 20 letters, with hyphens and apostrophes allowed inside it.
-- Each sender gets at most one reply every 10 seconds; other messages in that time are ignored, except `forget me`, which is always done.
-- After 3 messages in an hour that are no command, only commands are answered, so two bots cannot talk to each other for ever.
-- Names are not checked: someone could give a false one.
+## 🤐 It can keep a secret
 
-The bot keeps first names by node key, and nothing else: no messages, and no record of who asked about whom. For the owner's count of replies it keeps the times they were sent in the last hour, not to whom.
+- **It only knows you if you tell it.** Everyone else is "Not listed", whether it has heard their node or not.
+- **It remembers first names, not conversations.** No messages, and no record of who asked about whom.
+- **`forget me` means it.** Gone, straight away.
 
-## Install
+## 🧐 House rules
 
-On the computer that runs banshee-v (Python 3.11 or newer, systemd):
+- First names only: 1 to 20 letters, with hyphens and apostrophes inside if you're an Anne-Marie or a D'Arcy.
+- One reply every 10 seconds each. The airwaves are for sharing. `forget me` never has to queue.
+- Send it 3 bits of nonsense in an hour and it stops explaining itself. Real commands still work.
+- It takes your word for it. If someone says they're Batman, they're Batman. 🦇
 
-1. On banshee-v's admin screen choose **Add role**, kind **App**, and a node name, such as `MeshNameBot`.
-2. Download the bot and install it:
+## 🚀 Get your own
+
+Talking to a bot takes nothing special. Running your own does: you'll need a computer with [banshee-v](https://github.com/nathanallmont/banshee-v), which gives the bot its radio, plus Python 3.11 or newer and systemd. A Raspberry Pi is plenty.
+
+1. On banshee-v's admin screen choose **Add role**, kind **App**, and give it a node name.
+2. Then:
 
 ```sh
 git clone https://github.com/nathanallmont/MeshNameBot
@@ -35,9 +49,11 @@ cd MeshNameBot
 sudo bash deploy/install.sh
 ```
 
-If banshee-v has more than one app, add this one's name to the command; the installer lists them. The bot's service and command are called `name-bot`. The port and the token come from banshee-v's settings. To update, run `git pull` and the install command again; run it too after changing the app's port. After **New token** on the admin screen the bot picks the new one up by itself within about half a minute.
+That's it. It finds its own port and token. If you have more than one app, it asks which one it is.
 
-## For the owner
+To update, or after changing the app's port, run `git pull` and the install command again. If you make a new token, it picks it up by itself within about half a minute.
+
+## 🔧 Running it
 
 | Command | What it does |
 | --- | --- |
@@ -54,7 +70,7 @@ sudo systemctl daemon-reload
 sudo userdel name-bot
 ```
 
-## Working on it
+## 🛠️ Hacking on it
 
 ```sh
 python -m venv .venv
