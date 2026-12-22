@@ -1,4 +1,4 @@
-"""meshnamebot run (the service), meshnamebot list and meshnamebot remove KEY (for the owner, on the system)."""
+"""meshnamebot run (the service); meshnamebot list and meshnamebot remove KEY, for the owner."""
 
 from __future__ import annotations
 
