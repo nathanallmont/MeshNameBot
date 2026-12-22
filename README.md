@@ -11,7 +11,7 @@ Send the bot's node a direct message:
 | `name Nathan` | Saves the name for your node; anyone can then look it up |
 | `who is Banshee` | "Banshee⚡ is Nathan", or "Not listed". Letter case, emoji, symbols and spaces in the node name do not matter |
 | `forget me` | Removes your name at once |
-| `help` | The three commands |
+| `help`, or anything else | How to use it: the three commands, one to a line |
 
 - A first name is 1 to 20 letters, with hyphens and apostrophes allowed inside it.
 - Each sender gets at most one reply every 10 seconds; other messages in that time are ignored, except `forget me`, which is always done.
@@ -24,14 +24,14 @@ The bot keeps first names by node key, and nothing else: no messages, and no rec
 
 On the computer that runs banshee-v (Python 3.11 or newer, systemd):
 
-1. On banshee-v's admin screen choose **Add role**, kind **App**, node name `Names`.
+1. On banshee-v's admin screen choose **Add role**, kind **App**, and a node name, such as `Name-Bot`.
 2. From a checkout of this repository:
 
 ```sh
 sudo bash deploy/install.sh
 ```
 
-If banshee-v shows the app under another name than `names`, add that name to the command. The port and the token come from banshee-v's settings. Run the same command to update, and after changing the app's port. After **New token** on the admin screen the bot picks the new one up by itself within about half a minute.
+The app's own name is the first node name it was given, in small letters (`name-bot`). If yours is another, add it to the command. The port and the token come from banshee-v's settings. Run the same command to update, and after changing the app's port. After **New token** on the admin screen the bot picks the new one up by itself within about half a minute.
 
 ## For the owner
 
