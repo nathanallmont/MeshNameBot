@@ -11,7 +11,7 @@ MAX_TEXT_BYTES = 160  # MeshCore's limit on a message.
 MAX_LETTERS = 20
 
 HELP = (
-    "👋 I match nodes to names. Send:\n"
+    "👋 I match MeshCore devices to names. Send:\n"
     "📝 name <first name>\n"
     "🔍 who is <node name>\n"
     "❌ forget me\n"
