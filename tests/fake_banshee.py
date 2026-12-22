@@ -20,6 +20,9 @@ class FakeBanshee:
         self.sent: list[dict[str, str]] = []  # What the bot sent, once accepted.
         self.answers: list[tuple[int, dict[str, Any]]] = []  # Given first, one per send.
         self.asked: list[Any] = []
+        self.go = asyncio.Event()  # Cleared, a send is not answered until it is set.
+        self.go.set()
+        self.sending = 0
         self.connections = 0
         self.port = 0
         self.ws: web.WebSocketResponse | None = None
@@ -70,6 +73,8 @@ class FakeBanshee:
     async def _messages(self, request: web.Request) -> web.Response:
         self._allowed(request)
         body = await request.json()
+        self.sending += 1
+        await self.go.wait()
         status, answer = self.answers.pop(0) if self.answers else (200, {"result": "sent"})
         if status == 200:
             self.sent.append(body)

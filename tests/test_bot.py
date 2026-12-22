@@ -120,7 +120,7 @@ def test_ac9_a_burst_gets_one_reply(tmp_path: Path) -> None:
         w.now += 9.9
         await w.banshee.hear(A, "help")
         await w.quiet()
-        assert len(w.banshee.sent) == 2
+        assert len(w.banshee.sent) == 2 and w.bot.idle  # Dropped, not kept for later.
         w.now += 0.2
         await w.banshee.hear(A, "help")
         await until(lambda: len(w.banshee.sent) == 3)
@@ -162,6 +162,22 @@ def test_a_reply_that_waited_never_gives_a_name_since_forgotten(tmp_path: Path) 
         await w.banshee.hear(A, "forget me")
         await until(lambda: len(w.banshee.sent) == 2)
         assert w.banshee.sent[0] == {"to": B, "text": "Not listed"}
+
+    run(tmp_path, body)
+
+
+def test_forget_me_while_a_reply_is_on_its_way_is_answered_too(tmp_path: Path) -> None:
+    async def body(w: World) -> None:
+        w.banshee.go.clear()
+        await w.banshee.hear(A, "name Nathan")
+        await until(lambda: w.banshee.sending)
+        await w.banshee.hear(A, "forget me")
+        await until(lambda: w.names.all() == {})
+        w.banshee.go.set()
+        await until(lambda: w.replies.last_hour() == 1)
+        w.now += 10
+        await until(lambda: len(w.banshee.sent) == 2)
+        assert w.banshee.sent[-1]["text"] == "Removed"
 
     run(tmp_path, body)
 
