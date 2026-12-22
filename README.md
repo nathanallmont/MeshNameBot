@@ -2,6 +2,8 @@
 
 People on a [MeshCore](https://meshcore.co.uk) mesh know each other by node names such as "Banshee⚡". This bot lets anyone who wants to put their first name to their node, and lets others look it up. It is an app for [banshee-v](https://github.com/nathanallmont/banshee-v), which gives it its own node and airtime share on the radio.
 
+Made by [Nathan](https://github.com/nathanallmont).
+
 ## Using it
 
 Send the bot's node a direct message:
@@ -25,13 +27,15 @@ The bot keeps first names by node key, and nothing else: no messages, and no rec
 On the computer that runs banshee-v (Python 3.11 or newer, systemd):
 
 1. On banshee-v's admin screen choose **Add role**, kind **App**, and a node name, such as `Name-Bot`.
-2. From a checkout of this repository:
+2. Download the bot and install it:
 
 ```sh
+git clone https://github.com/nathanallmont/name-bot
+cd name-bot
 sudo bash deploy/install.sh
 ```
 
-The app's own name is the first node name it was given, in small letters (`name-bot`). If yours is another, add it to the command. The port and the token come from banshee-v's settings. Run the same command to update, and after changing the app's port. After **New token** on the admin screen the bot picks the new one up by itself within about half a minute.
+The app's own name is the first node name it was given, in small letters (`name-bot`). If yours is another, add it to the command. The port and the token come from banshee-v's settings. To update, run `git pull` and the install command again; run it too after changing the app's port. After **New token** on the admin screen the bot picks the new one up by itself within about half a minute.
 
 ## For the owner
 
@@ -58,4 +62,6 @@ python -m venv .venv
 bash scripts/check.sh
 ```
 
-MIT licence.
+## Licence
+
+[MIT](LICENSE), copyright 2026 Nathan (nathanallmont).
