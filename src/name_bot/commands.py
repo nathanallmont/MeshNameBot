@@ -14,7 +14,7 @@ HELP = (
     "👋 I match nodes to names. Send:\n"
     "📝 name <first name>\n"
     "🔍 who is <node name>\n"
-    "❌ forget me - remove yours\n"
+    "❌ forget me\n"
     "🤷 Names are not checked"
 )
 RULE = (
