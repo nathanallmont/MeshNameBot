@@ -134,7 +134,7 @@ def test_the_command_says_what_is_wrong(
 def test_the_list_shows_any_alphabet_on_a_plain_terminal(tmp_path: Path) -> None:
     Names(tmp_path).save(A, "अमित")
     source = str(Path(cli.__file__).parent.parent)
-    shown = subprocess.run(  # noqa: S603 - our own command.
+    shown = subprocess.run(
         [sys.executable, "-c", "from meshnamebot.cli import main; main()", "list"],
         env={
             **os.environ,
