@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
 import sys
 import threading
 from pathlib import Path
@@ -128,3 +129,21 @@ def test_the_command_says_what_is_wrong(
     (tmp_path / "run").mkdir()
     assert command(monkeypatch, tmp_path, "run") == 1
     assert "token" in capsys.readouterr().err
+
+
+def test_the_list_shows_any_alphabet_on_a_plain_terminal(tmp_path: Path) -> None:
+    Names(tmp_path).save(A, "अमित")
+    source = str(Path(cli.__file__).parent.parent)
+    shown = subprocess.run(  # noqa: S603 - our own command.
+        [sys.executable, "-c", "from meshnamebot.cli import main; main()", "list"],
+        env={
+            **os.environ,
+            "PYTHONPATH": source,
+            "PYTHONIOENCODING": "latin-1",
+            "MESHNAMEBOT_DATA": str(tmp_path),
+            "MESHNAMEBOT_RUN": str(tmp_path),
+        },
+        capture_output=True,
+        timeout=30,
+    )
+    assert "अमित" in shown.stdout.decode("utf-8"), shown.stderr

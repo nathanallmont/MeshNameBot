@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import io
 import logging
 import os
 import sys
@@ -18,6 +19,8 @@ URL = "http://127.0.0.1:5010"
 
 
 def main() -> int:
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(encoding="utf-8")  # A name can be in any alphabet.
     parser = argparse.ArgumentParser(prog="meshnamebot")
     does = parser.add_subparsers(dest="does", required=True)
     does.add_parser("run", help="run the bot (the service does this)")
