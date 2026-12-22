@@ -44,11 +44,14 @@ jobs:
       - name: Install twice (the second is an update), save a name, list it and remove it
         run: |
           sudo install -d -m 0700 /etc/banshee-v /etc/banshee-v/keys
-          printf '[[roles]]\nname = "name-bot"\nkind = "app"\nport = 5010\ntoken_file = "keys/names.token"\n' | sudo tee /etc/banshee-v/banshee-v.toml >/dev/null
+          printf '[[roles]]\nname = "meshnamebot"\nkind = "app"\nport = 5010\ntoken_file = "keys/names.token"\n' | sudo tee /etc/banshee-v/banshee-v.toml >/dev/null
           python -c 'import secrets; print(secrets.token_urlsafe(32))' > "$RUNNER_TEMP/names.token"
           sudo install -m 0600 "$RUNNER_TEMP/names.token" /etc/banshee-v/keys/names.token
           sudo bash deploy/install.sh
-          sudo bash deploy/install.sh
+          if sudo bash deploy/install.sh other; then exit 1; fi  # No such app.
+          printf '[[roles]]\nname = "other"\nkind = "app"\nport = 5011\ntoken_file = "keys/other.token"\n' | sudo tee -a /etc/banshee-v/banshee-v.toml >/dev/null
+          if sudo bash deploy/install.sh; then exit 1; fi  # Two apps: it must ask which.
+          sudo bash deploy/install.sh meshnamebot
           python tests/fake_banshee.py 5010 "$RUNNER_TEMP/names.token"
           sudo name-bot list | tee list.txt
           grep -q "abababababab  Nathan" list.txt && grep -q "1 reply sent" list.txt
