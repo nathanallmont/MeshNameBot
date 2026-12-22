@@ -38,7 +38,19 @@ Got a MeshCore node? Any MeshCore node? You're in. Send the bot a direct message
 
 ## 🚀 Get your own
 
-Talking to a bot takes nothing special. Running your own does: you'll need a computer with [banshee-v](https://github.com/nathanallmont/banshee-v), which gives the bot its radio, plus Python 3.11 or newer and systemd. A Raspberry Pi is plenty.
+Talking to a bot takes nothing special. Running your own does: you'll need **banshee-v**.
+
+### 🎩 What's banshee-v?
+
+One LoRa radio normally means one MeshCore node. [banshee-v](https://github.com/nathanallmont/banshee-v) makes one radio act as several at once: your companion, a room server, a repeater and bots like this one, all sharing it politely so nobody hogs the airwaves. It runs on a Raspberry Pi with a LoRa board plugged in, and you manage it from a web page. It's free, open source, and also by Nathan.
+
+👉 **[Get banshee-v](https://github.com/nathanallmont/banshee-v#install-and-update)** · [How apps like this one plug in](https://github.com/nathanallmont/banshee-v/blob/main/APP-INTERFACE.md)
+
+Use its latest code from the main branch: apps are newer than its last numbered release.
+
+### 🤖 Then add the bot
+
+On the same computer, with Python 3.11 or newer:
 
 1. On banshee-v's admin screen choose **Add role**, kind **App**, and give it a node name.
 2. Then:
