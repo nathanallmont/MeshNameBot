@@ -15,7 +15,7 @@ HELP = (
     "📝 name <first name>\n"
     "🔍 who is <node name>\n"
     "❌ forget me\n"
-    "🤷 Names are not checked"
+    "🤷 Say you're Batman and I'll believe you"
 )
 RULE = (
     f"Not saved. A first name is 1 to {MAX_LETTERS} letters, "
