@@ -52,12 +52,14 @@ class Bot:
         names: Names,
         replies: Replies,
         clock: Callable[[], float] = time.monotonic,
+        help_text: str = commands.HELP,
     ) -> None:
         self._url = url.rstrip("/")
         self._headers = {"Authorization": f"Bearer {token}"}
         self._names = names
         self._replies = replies
         self._clock = clock
+        self._help = help_text
         self._waiting: dict[str, Reply] = {}  # By sender, oldest first.
         self._replied: dict[str, float] = {}
         self._guesses: dict[str, deque[float]] = {}
@@ -141,7 +143,7 @@ class Bot:
         elif isinstance(command, Who):
             self._waiting[sender] = command
         else:
-            self._waiting[sender] = commands.HELP
+            self._waiting[sender] = self._help
 
     def _save(self, sender: str, given: str) -> str:
         name = commands.first_name(given)
