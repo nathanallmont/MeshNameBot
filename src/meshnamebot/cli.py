@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 
 from meshnamebot.bot import Bot, TurnedAwayError
+from meshnamebot.commands import HELP, help_with
 from meshnamebot.names import Names, Replies
 
 DATA = "/var/lib/meshnamebot"
@@ -62,11 +63,20 @@ def _token() -> str:
     return Path(file).read_text("utf-8").strip()
 
 
+def _help() -> str:
+    """The instructions, with a link to the owner's own page about the bot if one is set."""
+    page = os.environ.get("MESHNAMEBOT_PAGE", "").strip()
+    text = help_with(page) if page else HELP
+    if text is None:
+        logging.warning("MESHNAMEBOT_PAGE is not a web address short enough to send; left out")
+    return text or HELP
+
+
 def _run(names: Names, replies: Replies) -> int:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     token = _token()
     replies.start()
-    bot = Bot(os.environ.get("MESHNAMEBOT_URL", URL), token, names, replies)
+    bot = Bot(os.environ.get("MESHNAMEBOT_URL", URL), token, names, replies, help_text=_help())
     try:
         asyncio.run(bot.run())
     except TurnedAwayError as err:

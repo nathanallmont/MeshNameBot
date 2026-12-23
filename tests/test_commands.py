@@ -14,6 +14,7 @@ from meshnamebot.commands import (
     Unknown,
     Who,
     first_name,
+    help_with,
     read,
     saved,
     who_is,
@@ -131,3 +132,14 @@ def test_every_fixed_answer_fits_one_message() -> None:
     )
     for command in ("name <first name>", "who is <node name>", "forget me"):
         assert any(line[2:].startswith(command) for line in HELP.split("\n"))
+
+
+def test_the_instructions_can_end_with_the_owners_page() -> None:
+    page = "https://example.com/bot"
+    text = help_with(page) or ""
+    assert text.split("\n")[:-1] == HELP.split("\n")[:-1]
+    assert text.endswith(f"👉 {page}")
+    longest = "https://example.com/".ljust(48, "a")
+    assert len((help_with(longest) or "").encode()) == MAX_TEXT_BYTES
+    for bad in (f"{longest}a", "", "example.com", "https://a b", "https://a\nb"):
+        assert help_with(bad) is None, bad

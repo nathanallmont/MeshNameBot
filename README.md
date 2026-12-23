@@ -65,6 +65,17 @@ That's it. It finds its own port and token. If you have more than one app, it as
 
 To update, or after changing the app's port, run `git pull` and the install command again. If you make a new token, it picks it up by itself within about half a minute.
 
+### 🔗 Got a page about your bot?
+
+Its instructions can end with a link to it, in place of Batman. Run `sudo systemctl edit meshnamebot`, add this and restart the bot:
+
+```ini
+[Service]
+Environment=MESHNAMEBOT_PAGE=https://example.com/bot
+```
+
+A message only holds so much, so keep the address to 48 characters.
+
 ## 🔧 Running it
 
 | Command | What it does |

@@ -10,13 +10,13 @@ from dataclasses import dataclass
 MAX_TEXT_BYTES = 160  # MeshCore's limit on a message.
 MAX_LETTERS = 20
 
-HELP = (
+_SEND = (
     "👋 I match MeshCore devices to names. Send:\n"
     "📝 name <first name>\n"
     "🔍 who is <node name>\n"
     "❌ forget me\n"
-    "🤷 Say you're Batman and I'll believe you"
 )
+HELP = f"{_SEND}🤷 Say you're Batman and I'll believe you"
 RULE = (
     f"Not saved. A first name is 1 to {MAX_LETTERS} letters, "
     "with hyphens and apostrophes allowed inside it."
@@ -24,6 +24,13 @@ RULE = (
 REMOVED = "Removed"
 NOT_LISTED = "Not listed"
 TROUBLE = "That did not work. Please try again later."
+
+
+def help_with(page: str) -> str | None:
+    """The instructions ending in a link to a page about the bot; None if it would not fit."""
+    text = f"{_SEND}👉 {page}"
+    good = page.startswith(("https://", "http://")) and page.isprintable() and " " not in page
+    return text if good and len(text.encode()) <= MAX_TEXT_BYTES else None
 
 
 @dataclass(frozen=True)

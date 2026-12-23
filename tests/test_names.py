@@ -12,6 +12,7 @@ from pathlib import Path
 import pytest
 
 from meshnamebot import cli
+from meshnamebot.commands import HELP
 from meshnamebot.names import Names, Replies
 
 A, B = "a1b2" + "0" * 60, "a1c3" + "0" * 60
@@ -147,3 +148,12 @@ def test_the_list_shows_any_alphabet_on_a_plain_terminal(tmp_path: Path) -> None
         timeout=30,
     )
     assert "अमित" in shown.stdout.decode("utf-8"), shown.stderr
+
+
+def test_the_page_setting_reaches_the_instructions(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("MESHNAMEBOT_PAGE", raising=False)
+    assert cli._help() == HELP
+    monkeypatch.setenv("MESHNAMEBOT_PAGE", " https://example.com/bot ")
+    assert cli._help().endswith("👉 https://example.com/bot")
+    monkeypatch.setenv("MESHNAMEBOT_PAGE", "not a page")
+    assert cli._help() == HELP

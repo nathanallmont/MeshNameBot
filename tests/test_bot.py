@@ -94,6 +94,14 @@ def test_the_commands_end_to_end(tmp_path: Path) -> None:
     run(tmp_path, body)
 
 
+def test_help_is_the_text_the_bot_was_given(tmp_path: Path) -> None:
+    async def body(w: World) -> None:
+        w.bot._help = "Mine"
+        assert await w.say(A, "help") == await w.say(A, "good morning") == "Mine"
+
+    run(tmp_path, body)
+
+
 def test_ac8_only_direct_messages_are_asked_for_and_answered(tmp_path: Path) -> None:
     async def body(w: World) -> None:
         assert w.banshee.asked == [{"subscribe": ["messages"]}]
