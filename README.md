@@ -32,7 +32,7 @@ Got a MeshCore node? Any MeshCore node? You're in. Send the bot a direct message
 ## 🧐 House rules
 
 - First names only: 1 to 20 letters, with hyphens and apostrophes inside if you're an Anne-Marie or a D'Arcy.
-- One reply every 10 seconds each. The airwaves are for sharing. `forget me` never has to queue.
+- One reply every 10 seconds each. The airwaves are for sharing. Too quick? Your latest message waits its turn. `forget me` never has to queue.
 - Send it 3 bits of nonsense in an hour and it stops explaining itself. Real commands still work.
 - It takes your word for it. If someone says they're Batman, they're Batman. 🦇
 
