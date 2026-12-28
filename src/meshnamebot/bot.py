@@ -13,7 +13,7 @@ from typing import Any
 import aiohttp
 
 from meshnamebot import commands
-from meshnamebot.commands import Forget, Name, Unknown, Who
+from meshnamebot.commands import Command, Forget, Name, Unknown, Who
 from meshnamebot.names import Names, Replies
 
 log = logging.getLogger(__name__)
@@ -62,6 +62,7 @@ class Bot:
         self._help = help_text
         self._waiting: dict[str, Reply] = {}  # By sender, oldest first.
         self._replied: dict[str, float] = {}
+        self._asked: dict[str, Command] = {}  # The last command, to spot repeats.
         self._guesses: dict[str, deque[float]] = {}
         self._wake = asyncio.Event()
 
@@ -130,14 +131,25 @@ class Bot:
         return event.get("type") == "subscribed"
 
     def _heard(self, sender: str, text: str) -> None:
+        """A message within EVERY_S of a reply is held until it is due; the newest one counts."""
         command = commands.read(text)
         if isinstance(command, Forget):  # Always done and answered, whatever the limit (AC5).
+            self._asked[sender] = command
             self._waiting[sender] = self._forget(sender)
             return
-        if sender in self._waiting or self._due_in(sender) > 0 or len(self._waiting) >= MAX_WAITING:
+        waiting = sender in self._waiting
+        if (waiting or self._due_in(sender) > 0) and command == self._asked.get(sender):
+            return  # Sent again: one answer will do.
+        if not waiting and len(self._waiting) >= MAX_WAITING:
             return
-        if isinstance(command, Unknown) and not self._may_guess(sender):
+        if isinstance(command, Unknown) and (waiting or not self._may_guess(sender)):
             return
+        self._asked = {
+            who: last
+            for who, last in self._asked.items()
+            if who in self._waiting or who in self._replied
+        }
+        self._asked[sender] = command
         if isinstance(command, Name):
             self._waiting[sender] = self._save(sender, command.given)
         elif isinstance(command, Who):

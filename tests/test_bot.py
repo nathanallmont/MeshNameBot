@@ -128,10 +128,42 @@ def test_ac9_a_burst_gets_one_reply(tmp_path: Path) -> None:
         w.now += 9.9
         await w.banshee.hear(A, "help")
         await w.quiet()
-        assert len(w.banshee.sent) == 2 and w.bot.idle  # Dropped, not kept for later.
+        assert len(w.banshee.sent) == 2 and w.bot.idle  # The same again: one answer will do.
         w.now += 0.2
         await w.banshee.hear(A, "help")
         await until(lambda: len(w.banshee.sent) == 3)
+
+    run(tmp_path, body)
+
+
+def test_ac9_a_quick_next_message_is_held_and_answered(tmp_path: Path) -> None:
+    async def body(w: World) -> None:
+        w.names.save(A, "Nathan")
+        assert await w.say(A, "forget me") == "Removed"
+        sent = len(w.banshee.sent)
+        w.now += 8
+        await w.banshee.hear(A, "name Nathan")
+        await until(lambda: w.names.all() == {A: "Nathan"})
+        await w.quiet()
+        assert len(w.banshee.sent) == sent
+        w.now += 2.1
+        await until(lambda: len(w.banshee.sent) == sent + 1)
+        assert w.banshee.sent[-1] == {"to": A, "text": saved("Nathan")}
+
+    run(tmp_path, body)
+
+
+def test_ac9_the_newest_held_message_counts(tmp_path: Path) -> None:
+    async def body(w: World) -> None:
+        await w.say(A, "help")
+        sent = len(w.banshee.sent)
+        for text in ("who is one", "name Nathan", "thanks"):
+            await w.banshee.hear(A, text)
+        await until(lambda: w.names.all() == {A: "Nathan"})
+        await w.quiet()
+        w.now += 10
+        await until(lambda: w.bot.idle)
+        assert [reply["text"] for reply in w.banshee.sent[sent:]] == [saved("Nathan")]
 
     run(tmp_path, body)
 
